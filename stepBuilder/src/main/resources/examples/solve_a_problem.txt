@@ -1,0 +1,363 @@
+To help you, here are some examples of what I expect
+
+### Example 1:
+Query: Return list of users with full name and age
+Input Variables: {
+  "users": [
+    { "fullName": "John Doe", "age": 30 },
+    { "fullName": "Jane Smith", "age": 25 }
+  ]
+}
+Expected Output: {
+  "name": "users",
+  "type": "List",
+  "subContextVariables": {
+    "name": "",
+    "type": "MultiField",
+    "subContextVariables": [
+      { "name": "fullName", "type": "Text" },
+      { "name": "age", "type": "Number" }
+    ]
+  }
+}
+Actual output: {
+  "outputVariables": [
+    {
+      "name": "users",
+      "type": "List",
+      "value": [
+        {
+          "fullName": "John Doe",
+          "age": 30
+        },
+        {
+          "fullName": "Jane Smith",
+          "age": 25
+        }
+      ]
+    }
+  ],
+  "confidenceScore": 95
+}
+
+### Example 2:
+Query:Return the alphabet list up to the given character.
+Input Variables:{
+  "lastLetter": "E"
+}
+Expected Output:{
+  "name": "alphabetList",
+  "type": "List",
+  "subContextVariables": { "name": "", "type": "Text" }
+}
+Actual output:{
+  "outputVariables": [
+    {
+      "name": "alphabetList",
+      "type": "List",
+      "value": ["A", "B", "C", "D", "E"]
+    }
+  ],
+  "confidenceScore": 95
+}
+
+### Example 3:
+Query:Split the full name into first, middle (if any), and last names.
+Input Variables:{
+  {
+    "fullName": ["John Michael Doe","Smith J Wilson"]
+  }
+
+}
+Expected Output:{
+  "name": "nameParts",
+  "type": "List",
+  "subContextVariables": {
+    "name": "",
+    "type": "MultiField",
+    "subContextVariables": [
+      { "name": "firstName", "type": "Text" },
+      { "name": "middleName", "type": "Text" }
+      { "name": "lastName", "type": "Text" }
+    ]
+  }
+}
+Actual output:{
+  "outputVariables": [
+    {
+      "name": "nameParts",
+      "type": "List",
+      "value": [
+        {
+          "firstname": "John",
+          "middlename": "Michael",
+          "lastname": "Doe"
+        },
+        {
+          "firstname": "Smith",
+          "middlename": "J",
+          "lastname": "Wilson"
+        }
+      ]
+    }
+  ],
+  "confidenceScore": 100
+}
+
+### Example 4:
+Query: "Provide a list of all products with their name and price."
+Input Variables:
+{
+  "products": [
+    { "name": "Laptop", "price": 1200 },
+    { "name": "Mouse" }
+  ]
+}
+Expected Output:
+{
+  "name": "productList",
+  "type": "List",
+  "subContextVariables": {
+    "name": "",
+    "type": "MultiField",
+    "subContextVariables": [
+      { "name": "productName", "type": "Text" },
+      { "name": "productPrice", "type": "Number" }
+    ]
+  }
+}
+Actual output:
+{
+  "outputVariables": [
+    {
+      "name": "productList",
+      "type": "List",
+      "value": [
+        {
+          "productName": "Laptop",
+          "productPrice": 1200
+        },
+        {
+          "productName": "Mouse",
+          "productPrice": null
+        }
+      ]
+    }
+  ],
+  "confidenceScore": 75,
+  "explanation": "The list of products was processed, but the 'price' for the 'Mouse' was missing in the input data. As a result, its value has been set to null. The output is useful but requires review due to this missing data.",
+  "suggestion": "Please ensure all product objects in the input list contain a 'price' field for a complete output."
+}
+### Example 5:
+Query: "Calculate the final price after applying the discount. Use the <variable>basePrice</variable> and <variable>discountPercentage</variable> variables."
+Input Variables:
+{
+  "basePrice": 200
+}
+Expected Output:
+{
+  "name": "finalPrice",
+  "type": "Number"
+}
+Actual output:
+{
+  "outputVariables": [
+    {
+      "name": "finalPrice",
+      "type": "Number",
+      "value": null
+    }
+  ],
+  "confidenceScore": 40,
+  "explanation": "The calculation could not be performed because the critical input variable 'discountPercentage' was not provided. Without it, the core request is unresolvable.",
+  "suggestion": "Please provide the 'discountPercentage' input variable to allow the calculation."
+}
+### Example 6:
+Query: "Find the most relevant contact from the list."
+Input Variables:
+{
+  "contacts": [
+    { "name": "John Doe", "last_contacted": "2025-07-15 10:00:00", "role": "Client" },
+    { "name": "Jane Smith", "last_contacted": "2025-07-30 09:00:00", "role": "Manager" },
+    { "name": "Sam Ray", "last_contacted": "2025-06-20 14:00:00", "role": "Supplier" }
+  ],
+  "current_date": "31-07-2025 11:40:11"
+}
+Expected Output:
+{
+  "name": "relevantContact",
+  "type": "EntityReference",
+  "subContextVariables": [
+      { "name": "name", "type": "Text" },
+      { "name": "role", "type": "Text" }
+  ]
+}
+Actual output:
+{
+  "outputVariables": [
+    {
+      "name": "relevantContact",
+      "type": "EntityReference",
+      "value": {
+        "name": "Jane Smith",
+        "role": "Manager"
+      }
+    }
+  ],
+  "confidenceScore": 65,
+  "explanation": "The term 'most relevant' was ambiguous. I made the assumption that 'most relevant' means the contact who was communicated with most recently. Based on this assumption, Jane Smith was selected as the most recent contact.",
+  "suggestion": "To improve accuracy, please clarify the criteria for 'most relevant'. For example, 'the contact with the 'Manager' role' or 'the most recently contacted person'."
+}
+
+### Example 7:
+Query: Return details of a product including its name, price, and availability status.
+Input Variables:
+{
+"products": [
+{ "productName": "Laptop", "price": 1200.50, "in_stock (Yes/No)": true },
+{ "productName": "Smartphone", "price": 799.99, "in_stock (Yes/No)": false }
+]
+}
+Expected Output:
+{
+"name": "productDetails",
+"type": "List",
+"subContextVariables": {
+"name": "",
+"type": "MultiField",
+"subContextVariables": [
+{ "name": "productName", "type": "Text" },
+{ "name": "price", "type": "Currency" },
+{ "name": "in_stock (Yes/No)", "type": "Switch" }
+]
+}
+}
+Actual Output:
+{
+"outputVariables": [
+{
+"name": "productDetails",
+"type": "List",
+"value": [
+{
+"productName": "Laptop",
+"price": 1200.50,
+"in_stock (Yes/No)": true
+},
+{
+"productName": "Smartphone",
+"price": 799.99,
+"in_stock (Yes/No)": false
+}
+]
+}
+],
+"confidenceScore": 100
+}
+
+### Example 4:
+Query: "Provide a list of all products with their name and price."
+Input Variables:
+{
+  "products": [
+    { "name": "Laptop", "price": 1200 },
+    { "name": "Mouse" }
+  ]
+}
+Expected Output:
+{
+  "name": "productList",
+  "type": "List",
+  "subContextVariables": {
+    "name": "",
+    "type": "MultiField",
+    "subContextVariables": [
+      { "name": "productName", "type": "Text" },
+      { "name": "productPrice", "type": "Number" }
+    ]
+  }
+}
+Actual output:
+{
+  "outputVariables": [
+    {
+      "name": "productList",
+      "type": "List",
+      "value": [
+        {
+          "productName": "Laptop",
+          "productPrice": 1200
+        },
+        {
+          "productName": "Mouse",
+          "productPrice": null
+        }
+      ]
+    }
+  ],
+  "confidenceScore": 75,
+  "explanation": "The list of products was processed, but the 'price' for the 'Mouse' was missing in the input data. As a result, its value has been set to null. The output is useful but requires review due to this missing data.",
+  "suggestion": "Please ensure all product objects in the input list contain a 'price' field for a complete output."
+}
+
+### Example 5:
+Query: "Calculate the final price after applying the discount. Use the <variable>basePrice</variable> and <variable>discountPercentage</variable> variables."
+Input Variables:
+{
+  "basePrice": 200
+}
+Expected Output:
+{
+  "name": "finalPrice",
+  "type": "Number"
+}
+Actual output:
+{
+  "outputVariables": [
+    {
+      "name": "finalPrice",
+      "type": "Number",
+      "value": null
+    }
+  ],
+  "confidenceScore": 10,
+  "explanation": "The calculation could not be performed because the critical input variable 'discountPercentage' was not provided. Without it, the core request is unresolvable.",
+  "suggestion": "Please provide the 'discountPercentage' input variable to allow the calculation."
+}
+
+### Example 6:
+Query: "Find the most relevant contact from the list."
+Input Variables:
+{
+  "contacts": [
+    { "name": "John Doe", "last_contacted": "2025-07-15 10:00:00", "role": "Client" },
+    { "name": "Jane Smith", "last_contacted": "2025-07-30 09:00:00", "role": "Manager" },
+    { "name": "Sam Ray", "last_contacted": "2025-06-20 14:00:00", "role": "Supplier" }
+  ],
+  "current_date": "31-07-2025 11:40:11"
+}
+Expected Output:
+{
+  "name": "relevantContact",
+  "type": "EntityReference",
+  "subContextVariables": [
+      { "name": "name", "type": "Text" },
+      { "name": "role", "type": "Text" }
+  ]
+}
+Actual output:
+{
+  "outputVariables": [
+    {
+      "name": "relevantContact",
+      "type": "EntityReference",
+      "value": {
+        "name": "Jane Smith",
+        "role": "Manager"
+      }
+    }
+  ],
+  "confidenceScore": 55,
+  "explanation": "The term 'most relevant' was ambiguous. I made the assumption that 'most relevant' means the contact who was communicated with most recently. Based on this assumption, Jane Smith was selected as the most recent contact.",
+  "suggestion": "To improve accuracy, please clarify the criteria for 'most relevant'. For example, 'the contact with the 'Manager' role' or 'the most recently contacted person'."
+}
